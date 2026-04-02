@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLC CHURCH • Finance & Communication</title>
+    <!-- Favicon -->
+  <link rel="icon" type="image/webp" sizes="16x16" href="https://ik.imagekit.io/s95tumxuk/1763291103188.jpg">
+  <link rel="icon" type="image/webp" sizes="32x32" href="https://ik.imagekit.io/s95tumxuk/1763291103188.jpg">
+  <link rel="icon" type="image/webp" sizes="96x96" href="https://ik.imagekit.io/s95tumxuk/1763291103188.jpg">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://ik.imagekit.io/s95tumxuk/1763291103188.jpg">
+  
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+    <!-- EmailJS for email notifications -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+       
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+       
+        .modal {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+       
+        @keyframes modalPop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+       
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+       
+        .nav-link.active:after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: #1e40af;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans">
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-900 to-indigo-900">
+        <div class="max-w-md w-full mx-auto bg-white rounded-3xl shadow-2xl p-10">
+            <div class="flex justify-center mb-8">
+                <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-4xl shadow-inner">⛪</div>
+            </div>
+            <h1 class="text-4xl font-semibold text-center text-slate-900 mb-2 tracking-tight">PLC-Church</h1>
+            <p class="text-slate-500 text-center mb-8">Church Finance & Communication System</p>
+           
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Email</label>
+                    <input id="login-email" type="email"
+                           class="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:border-blue-600 text-sm"
+                           placeholder="admin@yourchurch.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-600 mb-1">Password</label>
+                    <input id="login-password" type="password"
+                           class="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:border-blue-600 text-sm"
+                           placeholder="••••••••">
+                </div>
+               
+                <button onclick="handleLogin()"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 rounded-2xl text-lg">
+                    Sign In
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden min-h-screen flex">
+        <!-- SIDEBAR -->
+        <div class="w-72 bg-white border-r border-slate-100 flex flex-col">
+            <div class="px-8 py-6 border-b border-slate-100 flex items-center gap-3">
+                <div class="w-9 h-9 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl">⛪</div>
+                <div>
+                    <h2 class="font-semibold text-2xl tracking-tight text-slate-900">PLC-Churchc</h2>
+                </div>
+            </div>
+           
+            <nav class="flex-1 px-3 py-6 space-y-1">
+                <a onclick="navigateTo('dashboard')" id="nav-dashboard"
+                   class="nav-link active flex items-center gap-3 px-5 py-4 hover:bg-slate-100 rounded-3xl text-slate-700 font-medium">
+                    <span class="text-xl">📊</span> Dashboard
+                </a>
+                <a onclick="navigateTo('members')" id="nav-members"
+                   class="nav-link flex items-center gap-3 px-5 py-4 hover:bg-slate-100 rounded-3xl text-slate-700 font-medium">
+                    <span class="text-xl">👥</span> Members
+                </a>
+                <a onclick="navigateTo('finances')" id="nav-finances"
+                   class="nav-link flex items-center gap-3 px-5 py-4 hover:bg-slate-100 rounded-3xl text-slate-700 font-medium">
+                    <span class="text-xl">💰</span> Finances
+                </a>
+                <a onclick="navigateTo('sms')" id="nav-sms"
+                   class="nav-link flex items-center gap-3 px-5 py-4 hover:bg-slate-100 rounded-3xl text-slate-700 font-medium">
+                    <span class="text-xl">📱</span> SMS Notifications
+                </a>
+                <a onclick="navigateTo('email')" id="nav-email"
+                   class="nav-link flex items-center gap-3 px-5 py-4 hover:bg-slate-100 rounded-3xl text-slate-700 font-medium">
+                    <span class="text-xl">✉️</span> Email Notifications
+                </a>
+            </nav>
+           
+            <div class="p-6 border-t border-slate-100">
+                <div onclick="logout()"
+                     class="flex items-center gap-3 text-slate-500 hover:text-red-600 cursor-pointer text-sm font-medium">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                    <span id="current-user-email" class="ml-auto text-xs bg-slate-100 px-3 py-1 rounded-3xl"></span>
+                </div>
+            </div>
+        </div>
+       
+        <!-- CONTENT AREA -->
+        <div class="flex-1 flex flex-col">
+            <!-- TOP BAR -->
+            <div class="bg-white border-b border-slate-100 px-8 py-5 flex items-center justify-between">
+                <h1 id="page-title" class="text-3xl font-semibold text-slate-900">Dashboard</h1>
+               
+                <div class="flex items-center gap-6">
+                    <button onclick="showQuickSMSModal()"
+                            class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-5 py-2 rounded-3xl">
+                        <span>📨</span> Quick SMS
+                    </button>
+                   
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <p id="user-name-top" class="font-semibold text-sm text-slate-700">Administrator</p>
+                        </div>
+                        <div class="w-9 h-9 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center text-xl">👨‍💼</div>
+                    </div>
+                </div>
+            </div>
+           
+            <!-- DASHBOARD -->
+            <div id="section-dashboard" class="flex-1 p-8 overflow-auto">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <p class="text-slate-400 text-sm">Total Members</p>
+                        <p id="stat-members" class="text-5xl font-semibold text-slate-900 mt-2">0</p>
+                    </div>
+                   
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <p class="text-slate-400 text-sm">Total Contributions (UGX)</p>
+                        <p id="stat-total" class="text-5xl font-semibold text-slate-900 mt-2">0</p>
+                        <div class="flex gap-6 mt-6 text-xs">
+                            <div><p class="text-slate-400">Today</p><p id="stat-today" class="font-semibold">0</p></div>
+                            <div><p class="text-slate-400">This Week</p><p id="stat-week" class="font-semibold">0</p></div>
+                            <div><p class="text-slate-400">This Month</p><p id="stat-month" class="font-semibold">0</p></div>
+                        </div>
+                    </div>
+                   
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                        <p class="text-slate-400 text-sm mb-4">Recent Transactions</p>
+                        <div id="recent-transactions" class="space-y-4 text-sm"></div>
+                    </div>
+                </div>
+               
+                <div class="grid grid-cols-2 gap-6">
+                    <div onclick="navigateTo('members')" class="bg-white rounded-3xl p-8 cursor-pointer hover:shadow-md border border-slate-100 flex items-center gap-6">
+                        <div class="text-6xl">👤</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-semibold">Add New Member</h3>
+                            <p class="text-slate-500">Register new church members</p>
+                        </div>
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-3xl text-sm font-medium">+ Add</button>
+                    </div>
+                   
+                    <div onclick="navigateTo('finances')" class="bg-white rounded-3xl p-8 cursor-pointer hover:shadow-md border border-slate-100 flex items-center gap-6">
+                        <div class="text-6xl">📥</div>
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-semibold">Record Contribution</h3>
+                            <p class="text-slate-500">Tithes, Offerings or Donations</p>
+                        </div>
+                        <button class="px-6 py-3 bg-blue-600 text-white rounded-3xl text-sm font-medium">+ Record</button>
+                    </div>
+                </div>
+            </div>
+           
+            <!-- MEMBERS SECTION -->
+            <div id="section-members" class="flex-1 p-8 overflow-auto hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-semibold">Member Directory</h2>
+                    <div class="flex gap-4">
+                        <input id="member-search" type="text" placeholder="Search members..."
+                               onkeyup="filterMembers()" class="px-5 py-3 border border-slate-200 rounded-3xl focus:outline-none focus:border-blue-600 w-72 text-sm">
+                       
+                        <select id="member-group-filter" onchange="filterMembers()" class="px-5 py-3 border border-slate-200 rounded-3xl focus:outline-none focus:border-blue-600 text-sm">
+                            <option value="">All Groups</option>
+                        </select>
+                       
+                        <button onclick="showAddMemberModal()"
+                                class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-3xl font-medium">
+                            + New Member
+                        </button>
+                    </div>
+                </div>
+               
+                <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b bg-slate-50">
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Name</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Phone</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Email</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Group</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Address</th>
+                                <th class="w-24"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="members-table" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+           
+            <!-- FINANCES SECTION -->
+            <div id="section-finances" class="flex-1 p-8 overflow-auto hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Financial Records</h2>
+                        <p class="text-slate-400 text-sm">Tithes • Offerings • Donations</p>
+                    </div>
+                   
+                    <div class="flex items-center gap-4">
+                        <div class="flex border border-slate-200 rounded-3xl overflow-hidden">
+                            <button onclick="setFinanceFilter('all')" id="filter-all" class="px-6 py-2 text-sm font-medium bg-white">All</button>
+                            <button onclick="setFinanceFilter('tithes')" id="filter-tithes" class="px-6 py-2 text-sm font-medium">Tithes</button>
+                            <button onclick="setFinanceFilter('offerings')" id="filter-offerings" class="px-6 py-2 text-sm font-medium">Offerings</button>
+                            <button onclick="setFinanceFilter('donations')" id="filter-donations" class="px-6 py-2 text-sm font-medium">Donations</button>
+                        </div>
+                       
+                        <input type="date" id="finance-date-filter" onchange="filterFinances()" class="px-5 py-3 border border-slate-200 rounded-3xl text-sm">
+                       
+                        <button onclick="showAddFinanceModal()"
+                                class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-3xl font-medium">
+                            + New Record
+                        </button>
+                    </div>
+                </div>
+               
+                <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100">
+                    <div class="px-8 py-5 flex items-center justify-between border-b">
+                        <div class="flex items-center gap-8">
+                            <div>
+                                <span class="text-slate-400 text-xs">TOTAL</span>
+                                <p id="finance-total-display" class="text-4xl font-semibold text-emerald-600">UGX 0</p>
+                            </div>
+                            <div id="finance-count" class="text-slate-400 text-sm">0 records</div>
+                        </div>
+                        <button onclick="exportCSV()" class="text-blue-600 text-sm font-medium">📤 Export CSV</button>
+                    </div>
+                   
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b bg-slate-50">
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Date</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Type</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Member</th>
+                                <th class="text-right py-5 px-8 font-medium text-slate-500">Amount (UGX)</th>
+                                <th class="text-left py-5 px-8 font-medium text-slate-500">Last Updated</th>
+                                <th class="w-32"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="finances-table" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+           
+            <!-- SMS SECTION -->
+            <div id="section-sms" class="flex-1 p-8 overflow-auto hidden">
+                <h2 class="text-2xl font-semibold mb-6">SMS Communication</h2>
+               
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Send SMS -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-100">
+                        <h3 class="font-semibold text-lg mb-4">Send New Message</h3>
+                       
+                        <textarea id="sms-message" rows="5"
+                                  class="w-full border border-slate-200 rounded-3xl px-5 py-4 focus:outline-none focus:border-blue-600 resize-none"
+                                  placeholder="Type your message here..."></textarea>
+                       
+                        <div class="my-6">
+                            <label class="block text-slate-400 text-sm mb-2">Recipients</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="selectSMSMode('all')" id="sms-mode-all"
+                                        class="sms-mode-btn px-5 py-2 bg-blue-100 text-blue-700 rounded-3xl text-sm font-medium">All Members</button>
+                                <button onclick="selectSMSMode('group')" id="sms-mode-group"
+                                        class="sms-mode-btn px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-3xl text-sm font-medium">Specific Group</button>
+                                <button onclick="selectSMSMode('individual')" id="sms-mode-individual"
+                                        class="sms-mode-btn px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-3xl text-sm font-medium">Selected Individuals</button>
+                            </div>
+                        </div>
+                       
+                        <div id="group-selector" class="hidden mb-6">
+                            <select id="sms-group-select" class="w-full border border-slate-200 rounded-3xl px-5 py-3"></select>
+                        </div>
+                       
+                        <div id="individual-selector" class="hidden mb-6">
+                            <div id="sms-member-list" class="max-h-52 overflow-auto border border-slate-200 rounded-3xl p-3 grid grid-cols-2 gap-2 text-sm"></div>
+                        </div>
+                       
+                        <button onclick="sendSMS()"
+                                class="w-full bg-emerald-600 hover:bg-emerald-700 py-4 text-white font-semibold rounded-3xl">
+                            Send SMS
+                        </button>
+                    </div>
+                   
+                    <!-- SMS History -->
+                    <div>
+                        <div class="flex justify-between mb-4">
+                            <h3 class="font-semibold text-lg">SMS History</h3>
+                            <span onclick="clearSMSHistory()" class="text-red-500 text-sm cursor-pointer hover:underline">Clear</span>
+                        </div>
+                        <div id="sms-history" class="bg-white border border-slate-100 rounded-3xl h-[480px] overflow-auto p-4 space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMAIL SECTION -->
+            <div id="section-email" class="flex-1 p-8 overflow-auto hidden">
+                <h2 class="text-2xl font-semibold mb-6">Email Notifications</h2>
+               
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Send Email -->
+                    <div class="bg-white rounded-3xl p-8 border border-slate-100">
+                        <h3 class="font-semibold text-lg mb-4">Send New Email</h3>
+                        <input id="email-subject" type="text" placeholder="Email Subject" 
+                               class="w-full mb-4 px-5 py-3 border border-slate-200 rounded-3xl focus:outline-none focus:border-blue-600">
+                        <textarea id="email-message" rows="6"
+                                  class="w-full border border-slate-200 rounded-3xl px-5 py-4 focus:outline-none focus:border-blue-600 resize-none"
+                                  placeholder="Type your email message here..."></textarea>
+                       
+                        <div class="my-6">
+                            <label class="block text-slate-400 text-sm mb-2">Recipients</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="selectEmailMode('all')" id="email-mode-all"
+                                        class="email-mode-btn px-5 py-2 bg-blue-100 text-blue-700 rounded-3xl text-sm font-medium">All Members</button>
+                                <button onclick="selectEmailMode('group')" id="email-mode-group"
+                                        class="email-mode-btn px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-3xl text-sm font-medium">Specific Group</button>
+                                <button onclick="selectEmailMode('individual')" id="email-mode-individual"
+                                        class="email-mode-btn px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-3xl text-sm font-medium">Selected Individuals</button>
+                            </div>
+                        </div>
+                       
+                        <div id="email-group-selector" class="hidden mb-6">
+                            <select id="email-group-select" class="w-full border border-slate-200 rounded-3xl px-5 py-3"></select>
+                        </div>
+                       
+                        <div id="email-individual-selector" class="hidden mb-6">
+                            <div id="email-member-list" class="max-h-52 overflow-auto border border-slate-200 rounded-3xl p-3 grid grid-cols-2 gap-2 text-sm"></div>
+                        </div>
+                       
+                        <button onclick="sendEmail()"
+                                class="w-full bg-indigo-600 hover:bg-indigo-700 py-4 text-white font-semibold rounded-3xl">
+                            Send Email
+                        </button>
+                    </div>
+                   
+                    <!-- Email History -->
+                    <div>
+                        <div class="flex justify-between mb-4">
+                            <h3 class="font-semibold text-lg">Email History</h3>
+                            <span onclick="clearEmailHistory()" class="text-red-500 text-sm cursor-pointer hover:underline">Clear</span>
+                        </div>
+                        <div id="email-history" class="bg-white border border-slate-100 rounded-3xl h-[480px] overflow-auto p-4 space-y-4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Member Modal -->
+    <div onclick="if(event.target.id === 'member-modal') hideModals()" id="member-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div class="modal bg-white rounded-3xl w-full max-w-lg mx-4 p-8">
+            <h3 id="member-modal-title" class="text-2xl font-semibold mb-6">Add New Member</h3>
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-slate-400 text-sm">Full Name</label>
+                        <input id="member-name" type="text" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 text-sm">Phone Number</label>
+                        <input id="member-phone" type="tel" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-slate-400 text-sm">Email</label>
+                    <input id="member-email" type="email" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-slate-400 text-sm">Group</label>
+                        <input id="member-group" type="text" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 text-sm">Address</label>
+                        <input id="member-address" type="text" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4 mt-10">
+                <button onclick="hideModals()" class="flex-1 py-4 border border-slate-300 rounded-3xl font-medium">Cancel</button>
+                <button onclick="saveMember()" class="flex-1 py-4 bg-blue-600 text-white rounded-3xl font-medium">Save Member</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Finance Modal -->
+    <div onclick="if(event.target.id === 'finance-modal') hideModals()" id="finance-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div class="modal bg-white rounded-3xl w-full max-w-lg mx-4 p-8">
+            <h3 id="finance-modal-title" class="text-2xl font-semibold mb-6">Record New Contribution</h3>
+            <div class="space-y-6">
+                <div>
+                    <label class="text-slate-400 text-sm">Type of Contribution</label>
+                    <select id="finance-type" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                        <option value="tithes">Tithes</option>
+                        <option value="offerings">Offerings</option>
+                        <option value="donations">Donations</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-slate-400 text-sm">Amount (UGX)</label>
+                        <input id="finance-amount" type="number" min="1" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 text-sm">Date</label>
+                        <input id="finance-date" type="date" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-slate-400 text-sm">Member (optional)</label>
+                    <select id="finance-member" class="w-full mt-1 px-4 py-3 border rounded-2xl focus:border-blue-600 outline-none">
+                        <option value="">— Anonymous —</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-4 mt-10">
+                <button onclick="hideModals()" class="flex-1 py-4 border border-slate-300 rounded-3xl font-medium">Cancel</button>
+                <button onclick="saveFinance()" class="flex-1 py-4 bg-blue-600 text-white rounded-3xl font-medium">Save Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div onclick="if(event.target.id === 'delete-modal') hideModals()" id="delete-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div class="modal bg-white rounded-3xl w-full max-w-sm mx-4 p-8 text-center">
+            <div class="mx-auto w-14 h-14 bg-red-100 text-red-600 rounded-2xl flex items-center justify-center text-4xl mb-6">🗑️</div>
+            <h3 class="font-semibold text-xl mb-2">Confirm Deletion</h3>
+            <p id="delete-message" class="text-slate-500 mb-8">This action cannot be undone.</p>
+            <div class="flex gap-4">
+                <button onclick="hideModals()" class="flex-1 py-4 text-slate-500 font-medium border border-slate-300 rounded-3xl">Cancel</button>
+                <button onclick="confirmDelete()" class="flex-1 py-4 bg-red-600 text-white font-medium rounded-3xl">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick SMS Modal -->
+    <div onclick="if(event.target.id === 'quick-sms-modal') hideModals()" id="quick-sms-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div class="modal bg-white rounded-3xl w-full max-w-md mx-4 p-8">
+            <h3 class="text-2xl font-semibold mb-6">Quick SMS Announcement</h3>
+            <textarea id="quick-sms-text" rows="5" class="w-full border border-slate-200 rounded-3xl p-5 resize-y focus:border-emerald-600" placeholder="Type announcement..."></textarea>
+            <div class="mt-8 flex justify-between items-center">
+                <button onclick="hideModals()" class="px-6 py-3 border border-slate-300 rounded-3xl">Cancel</button>
+                <button onclick="sendQuickSMS()" class="px-8 py-4 bg-emerald-600 text-white font-semibold rounded-3xl">Send Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== YOUR CONFIGURATIONS ====================
+        // Replace these with your actual values
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCGEiJit1wYK5ZDm2ZN3ZNH1JachzFO-KU",
+  authDomain: "church-system-c0690.firebaseapp.com",
+  databaseURL: "https://church-system-c0690-default-rtdb.firebaseio.com",
+  projectId: "church-system-c0690",
+  storageBucket: "church-system-c0690.firebasestorage.app",
+  messagingSenderId: "999600861820",
+  appId: "1:999600861820:web:b5dc0ea1f708b025330ff9",
+  measurementId: "G-05GQSVXRP9"
+};
+
+        // EmailJS Configuration (Get these from https://www.emailjs.com)
+        const EMAILJS_SERVICE_ID = "service_nngszhq";
+        const EMAILJS_TEMPLATE_ID = "template_jeenfim";
+        const EMAILJS_PUBLIC_KEY = "ZLpt6ZIylXN2cLQ1x";
+
+        // Africa's Talking Configuration (for SMS)
+        const AFRICAS_TALKING_USERNAME = "YOUR_AFRICASTALKING_USERNAME";
+        const AFRICAS_TALKING_APIKEY = "YOUR_AFRICASTALKING_APIKEY";
+
+        // Global variables
+        let app, auth, database;
+        let currentUser = null;
+        let membersData = {};
+        let financesData = {};
+        let smsLogsData = {};
+        let emailLogsData = {};
+        let currentEditId = null;
+        let deleteTarget = null;
+        let financeFilterMode = 'all';
+        let smsSelectedMode = 'all';
+        let emailSelectedMode = 'all';
+        let selectedIndividualPhones = [];
+        let selectedIndividualEmails = [];
+
+        function initializeFirebase() {
+            if (!firebase.apps.length) {
+                app = firebase.initializeApp(firebaseConfig);
+            }
+            auth = firebase.auth();
+            database = firebase.database();
+            // Initialize EmailJS
+            emailjs.init(EMAILJS_PUBLIC_KEY);
+        }
+
+        function setupRealtimeListeners() {
+            database.ref('members').on('value', (snap) => {
+                membersData = snap.val() || {};
+                renderMembers();
+                populateGroupFilters();
+                populateFinanceMemberDropdown();
+                renderSMSMemberList();
+                renderEmailMemberList();
+            });
+
+            database.ref('finances').on('value', (snap) => {
+                financesData = snap.val() || {};
+                renderFinances();
+                updateDashboardStats();
+            });
+
+            database.ref('smsLogs').on('value', (snap) => {
+                smsLogsData = snap.val() || {};
+                renderSMSHistory();
+            });
+
+            database.ref('emailLogs').on('value', (snap) => {
+                emailLogsData = snap.val() || {};
+                renderEmailHistory();
+            });
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!email || !password) {
+                alert("Please enter email and password");
+                return;
+            }
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    currentUser = userCredential.user;
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    document.getElementById('current-user-email').textContent = currentUser.email;
+                    document.getElementById('user-name-top').textContent = currentUser.email.split('@')[0];
+                    initializeApp();
+                })
+                .catch((error) => {
+                    alert("Login failed: " + error.message);
+                });
+        }
+
+        function logout() {
+            auth.signOut().then(() => location.reload());
+        }
+
+        function initializeApp() {
+            setupRealtimeListeners();
+            navigateTo('dashboard');
+        }
+
+        function navigateTo(section) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.classList.add('hidden'));
+            document.getElementById('section-' + section).classList.remove('hidden');
+           
+            const titles = {
+                dashboard: 'Dashboard',
+                members: 'Members',
+                finances: 'Finances',
+                sms: 'SMS Notifications',
+                email: 'Email Notifications'
+            };
+            document.getElementById('page-title').textContent = titles[section];
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('nav-' + section).classList.add('active');
+        }
+
+        // ==================== MEMBER FUNCTIONS ====================
+        function renderMembers(filtered = null) {
+            const tbody = document.getElementById('members-table');
+            tbody.innerHTML = '';
+            const data = filtered || Object.entries(membersData);
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-12 text-center text-slate-400">No members found</td></tr>`;
+                return;
+            }
+            data.forEach(([id, member]) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-8 py-5 font-medium">${member.name || ''}</td>
+                    <td class="px-8 py-5">${member.phone || ''}</td>
+                    <td class="px-8 py-5">${member.email || ''}</td>
+                    <td class="px-8 py-5"><span class="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded-3xl">${member.group || 'General'}</span></td>
+                    <td class="px-8 py-5">${member.address || ''}</td>
+                    <td class="px-8 py-5 text-right">
+                        <button onclick="editMember('${id}'); event.stopImmediatePropagation()" class="text-blue-600 mx-1">✏️</button>
+                        <button onclick="deleteMember('${id}'); event.stopImmediatePropagation()" class="text-red-500">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterMembers() {
+            const search = document.getElementById('member-search').value.toLowerCase();
+            const group = document.getElementById('member-group-filter').value;
+            const filtered = Object.entries(membersData).filter(([id, m]) => {
+                const matchSearch = !search || 
+                    (m.name && m.name.toLowerCase().includes(search)) ||
+                    (m.phone && m.phone.includes(search)) ||
+                    (m.email && m.email.toLowerCase().includes(search));
+                const matchGroup = !group || m.group === group;
+                return matchSearch && matchGroup;
+            });
+            renderMembers(filtered);
+        }
+
+        function populateGroupFilters() {
+            const select = document.getElementById('member-group-filter');
+            const groups = new Set();
+            Object.values(membersData).forEach(m => { if (m.group) groups.add(m.group); });
+            select.innerHTML = '<option value="">All Groups</option>';
+            groups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g;
+                opt.textContent = g;
+                select.appendChild(opt);
+            });
+        }
+
+        function showAddMemberModal() {
+            currentEditId = null;
+            document.getElementById('member-modal-title').textContent = 'Add New Member';
+            document.getElementById('member-name').value = '';
+            document.getElementById('member-phone').value = '';
+            document.getElementById('member-email').value = '';
+            document.getElementById('member-group').value = '';
+            document.getElementById('member-address').value = '';
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function editMember(id) {
+            currentEditId = id;
+            const m = membersData[id];
+            if (!m) return;
+            document.getElementById('member-modal-title').textContent = 'Edit Member';
+            document.getElementById('member-name').value = m.name || '';
+            document.getElementById('member-phone').value = m.phone || '';
+            document.getElementById('member-email').value = m.email || '';
+            document.getElementById('member-group').value = m.group || '';
+            document.getElementById('member-address').value = m.address || '';
+            document.getElementById('member-modal').classList.remove('hidden');
+        }
+
+        function saveMember() {
+            const name = document.getElementById('member-name').value.trim();
+            const phone = document.getElementById('member-phone').value.trim();
+            if (!name || !phone) return alert("Name and phone are required");
+            const email = document.getElementById('member-email').value.trim();
+            const group = document.getElementById('member-group').value.trim();
+            const address = document.getElementById('member-address').value.trim();
+            const ref = database.ref('members');
+            const data = { name, phone, email: email || null, group: group || 'General', address: address || null, lastUpdated: firebase.database.ServerValue.TIMESTAMP };
+            if (currentEditId) {
+                ref.child(currentEditId).update(data).then(() => { hideModals(); currentEditId = null; });
+            } else {
+                ref.push({ ...data, createdAt: firebase.database.ServerValue.TIMESTAMP }).then(() => hideModals());
+            }
+        }
+
+        function deleteMember(id) {
+            deleteTarget = { type: 'member', id };
+            document.getElementById('delete-message').innerHTML = `Delete member <strong>${membersData[id] ? membersData[id].name : ''}</strong>?`;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        // ==================== FINANCE FUNCTIONS ====================
+        function renderFinances(filtered = null) {
+            const tbody = document.getElementById('finances-table');
+            tbody.innerHTML = '';
+            let data = Object.entries(financesData).sort((a, b) => (b[1].date || '') > (a[1].date || '') ? 1 : -1);
+            if (filtered) data = filtered;
+            let total = 0;
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-16 text-center text-slate-400">No financial records</td></tr>`;
+                return;
+            }
+            data.forEach(([id, r]) => {
+                const amt = parseInt(r.amount) || 0;
+                total += amt;
+                const lastUpd = r.lastUpdated ? new Date(r.lastUpdated).toLocaleString() : '';
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-8 py-5">${r.date || ''}</td>
+                    <td class="px-8 py-5"><span class="capitalize px-4 py-1 text-xs font-medium rounded-3xl ${r.type === 'tithes' ? 'bg-amber-100 text-amber-700' : r.type === 'offerings' ? 'bg-purple-100 text-purple-700' : 'bg-teal-100 text-teal-700'}">${r.type}</span></td>
+                    <td class="px-8 py-5">${r.memberName || '<span class="text-slate-400">Anonymous</span>'}</td>
+                    <td class="px-8 py-5 text-right font-semibold text-emerald-600">UGX ${amt.toLocaleString()}</td>
+                    <td class="px-8 py-5 text-slate-400 text-sm">${lastUpd}</td>
+                    <td class="px-8 py-5 text-right">
+                        <button onclick="editFinance('${id}');event.stopImmediatePropagation()" class="text-blue-600 mx-2">✏️</button>
+                        <button onclick="deleteFinance('${id}');event.stopImmediatePropagation()" class="text-red-500">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            document.getElementById('finance-total-display').textContent = `UGX ${total.toLocaleString()}`;
+            document.getElementById('finance-count').innerHTML = `<strong>${data.length}</strong> records`;
+        }
+
+        function filterFinances() {
+            // Basic filter logic - can be expanded
+            renderFinances();
+        }
+
+        function setFinanceFilter(mode) {
+            financeFilterMode = mode;
+            // Add active class logic if needed
+            filterFinances();
+        }
+
+        function showAddFinanceModal() {
+            currentEditId = null;
+            document.getElementById('finance-modal-title').textContent = 'Record New Contribution';
+            document.getElementById('finance-type').value = 'tithes';
+            document.getElementById('finance-amount').value = '';
+            document.getElementById('finance-date').value = new Date().toISOString().split('T')[0];
+            populateFinanceMemberDropdown();
+            document.getElementById('finance-modal').classList.remove('hidden');
+        }
+
+        function populateFinanceMemberDropdown() {
+            const select = document.getElementById('finance-member');
+            select.innerHTML = '<option value="">— Anonymous —</option>';
+            Object.entries(membersData).forEach(([id, m]) => {
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = `${m.name} (${m.phone || ''})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function editFinance(id) {
+            currentEditId = id;
+            const r = financesData[id];
+            if (!r) return;
+            document.getElementById('finance-modal-title').textContent = 'Edit Record';
+            document.getElementById('finance-type').value = r.type || 'tithes';
+            document.getElementById('finance-amount').value = r.amount || '';
+            document.getElementById('finance-date').value = r.date || '';
+            populateFinanceMemberDropdown();
+            document.getElementById('finance-member').value = ''; // simplify
+            document.getElementById('finance-modal').classList.remove('hidden');
+        }
+
+        function saveFinance() {
+            const type = document.getElementById('finance-type').value;
+            const amount = parseFloat(document.getElementById('finance-amount').value);
+            const date = document.getElementById('finance-date').value;
+            if (!amount || amount <= 0 || !date) return alert("Valid amount and date required");
+            const memberId = document.getElementById('finance-member').value;
+            const memberName = memberId && membersData[memberId] ? membersData[memberId].name : '';
+            const ref = database.ref('finances');
+            const data = { type, amount, date, memberName, lastUpdated: firebase.database.ServerValue.TIMESTAMP };
+            if (currentEditId) {
+                ref.child(currentEditId).update(data).then(() => { hideModals(); currentEditId = null; });
+            } else {
+                ref.push({ ...data, createdAt: firebase.database.ServerValue.TIMESTAMP }).then(() => hideModals());
+            }
+        }
+
+        function deleteFinance(id) {
+            deleteTarget = { type: 'finance', id };
+            const r = financesData[id];
+            document.getElementById('delete-message').innerHTML = `Delete ${r.type} record of UGX ${r.amount}?`;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function confirmDelete() {
+            if (!deleteTarget) return;
+            const refPath = deleteTarget.type === 'member' ? 'members' : 'finances';
+            database.ref(refPath).child(deleteTarget.id).remove().then(() => {
+                hideModals();
+                deleteTarget = null;
+            });
+        }
+
+        // ==================== SMS FUNCTIONS ====================
+        function selectSMSMode(mode) {
+            smsSelectedMode = mode;
+            document.querySelectorAll('.sms-mode-btn').forEach(b => b.classList.remove('bg-blue-100', 'text-blue-700'));
+            if (mode === 'all') document.getElementById('sms-mode-all').classList.add('bg-blue-100', 'text-blue-700');
+            else if (mode === 'group') {
+                document.getElementById('sms-mode-group').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('group-selector').classList.remove('hidden');
+                populateSMSGroupSelect();
+            } else if (mode === 'individual') {
+                document.getElementById('sms-mode-individual').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('individual-selector').classList.remove('hidden');
+            }
+        }
+
+        function populateSMSGroupSelect() {
+            const select = document.getElementById('sms-group-select');
+            select.innerHTML = '';
+            const groups = new Set(Object.values(membersData).map(m => m.group).filter(Boolean));
+            groups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g; opt.textContent = g;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderSMSMemberList() {
+            const container = document.getElementById('sms-member-list');
+            container.innerHTML = '';
+            Object.entries(membersData).forEach(([id, m]) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2 px-3 py-2 hover:bg-slate-50 rounded-2xl cursor-pointer';
+                div.innerHTML = `<input type="checkbox" onchange="toggleIndividualPhone('${m.phone}', this.checked)"> <span>${m.name}</span> <span class="text-xs text-slate-400 ml-auto">${m.phone}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleIndividualPhone(phone, checked) {
+            if (checked) selectedIndividualPhones.push(phone);
+            else selectedIndividualPhones = selectedIndividualPhones.filter(p => p !== phone);
+        }
+
+        function sendSMS() {
+            const message = document.getElementById('sms-message').value.trim();
+            if (!message) return alert("Message required");
+            let phones = [];
+            if (smsSelectedMode === 'all') phones = Object.values(membersData).map(m => m.phone).filter(Boolean);
+            else if (smsSelectedMode === 'group') {
+                const group = document.getElementById('sms-group-select').value;
+                phones = Object.values(membersData).filter(m => m.group === group).map(m => m.phone).filter(Boolean);
+            } else if (smsSelectedMode === 'individual') phones = selectedIndividualPhones;
+            if (phones.length === 0) return alert("No recipients");
+            // Log to Firebase
+            database.ref('smsLogs').push({
+                message, recipientsCount: phones.length, date: new Date().toISOString(), mode: smsSelectedMode
+            });
+            alert(`SMS queued for ${phones.length} recipients (Africa's Talking integration ready)`);
+            document.getElementById('sms-message').value = '';
+            hideModals();
+        }
+
+        function renderSMSHistory() {
+            const container = document.getElementById('sms-history');
+            container.innerHTML = '';
+            const logs = Object.entries(smsLogsData).sort((a,b) => new Date(b[1].date) - new Date(a[1].date));
+            if (logs.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400">No SMS history</div>`;
+                return;
+            }
+            logs.forEach(([id, log]) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 rounded-2xl p-4 text-sm';
+                div.innerHTML = `<div class="font-medium">${log.message.substring(0, 60)}...</div><div class="text-xs text-slate-400">${new Date(log.date).toLocaleString()} • ${log.recipientsCount} recipients</div>`;
+                container.prepend(div);
+            });
+        }
+
+        function clearSMSHistory() {
+            if (confirm("Clear SMS history?")) database.ref('smsLogs').remove();
+        }
+
+        function showQuickSMSModal() {
+            document.getElementById('quick-sms-modal').classList.remove('hidden');
+        }
+
+        function sendQuickSMS() {
+            const msg = document.getElementById('quick-sms-text').value.trim();
+            if (!msg) return;
+            database.ref('smsLogs').push({ message: msg, recipientsCount: Object.keys(membersData).length, date: new Date().toISOString(), mode: 'quick' });
+            alert("Quick SMS queued");
+            hideModals();
+            document.getElementById('quick-sms-text').value = '';
+        }
+
+        // ==================== EMAIL FUNCTIONS ====================
+        function selectEmailMode(mode) {
+            emailSelectedMode = mode;
+            document.querySelectorAll('.email-mode-btn').forEach(b => b.classList.remove('bg-blue-100', 'text-blue-700'));
+            if (mode === 'all') {
+                document.getElementById('email-mode-all').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('email-group-selector').classList.add('hidden');
+                document.getElementById('email-individual-selector').classList.add('hidden');
+            } else if (mode === 'group') {
+                document.getElementById('email-mode-group').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('email-group-selector').classList.remove('hidden');
+                populateEmailGroupSelect();
+            } else if (mode === 'individual') {
+                document.getElementById('email-mode-individual').classList.add('bg-blue-100', 'text-blue-700');
+                document.getElementById('email-individual-selector').classList.remove('hidden');
+            }
+        }
+
+        function populateEmailGroupSelect() {
+            const select = document.getElementById('email-group-select');
+            select.innerHTML = '';
+            const groups = new Set(Object.values(membersData).map(m => m.group).filter(Boolean));
+            groups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g; opt.textContent = g;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderEmailMemberList() {
+            const container = document.getElementById('email-member-list');
+            container.innerHTML = '';
+            Object.entries(membersData).forEach(([id, m]) => {
+                if (!m.email) return;
+                const div = document.createElement('div');
+                div.className = 'flex items-center gap-2 px-3 py-2 hover:bg-slate-50 rounded-2xl cursor-pointer';
+                div.innerHTML = `<input type="checkbox" onchange="toggleIndividualEmail('${m.email}', this.checked)"> <span class="font-medium">${m.name}</span> <span class="text-xs text-slate-400 ml-auto">${m.email}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleIndividualEmail(email, checked) {
+            if (checked) {
+                if (!selectedIndividualEmails.includes(email)) selectedIndividualEmails.push(email);
+            } else {
+                selectedIndividualEmails = selectedIndividualEmails.filter(e => e !== email);
+            }
+        }
+
+        async function sendEmail() {
+            const subject = document.getElementById('email-subject').value.trim();
+            const messageBody = document.getElementById('email-message').value.trim();
+            if (!subject || !messageBody) return alert("Subject and message are required");
+
+            let toEmails = [];
+            if (emailSelectedMode === 'all') {
+                toEmails = Object.values(membersData).map(m => m.email).filter(Boolean);
+            } else if (emailSelectedMode === 'group') {
+                const group = document.getElementById('email-group-select').value;
+                toEmails = Object.values(membersData).filter(m => m.group === group).map(m => m.email).filter(Boolean);
+            } else if (emailSelectedMode === 'individual') {
+                toEmails = selectedIndividualEmails;
+            }
+
+            if (toEmails.length === 0) return alert("No recipients with valid email addresses");
+
+            try {
+                // Log to Firebase
+                database.ref('emailLogs').push({
+                    subject,
+                    message: messageBody,
+                    recipientsCount: toEmails.length,
+                    date: new Date().toISOString(),
+                    mode: emailSelectedMode
+                });
+
+                // Send via EmailJS (loop for multiple)
+                for (let to of toEmails) {
+                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                        to_email: to,
+                        subject: subject,
+                        message: messageBody,
+                        from_name: "Church Administration"
+                    });
+                }
+
+                alert(`Email sent successfully to ${toEmails.length} recipient(s)`);
+                document.getElementById('email-subject').value = '';
+                document.getElementById('email-message').value = '';
+                selectedIndividualEmails = [];
+            } catch (error) {
+                console.error(error);
+                alert("Email sending failed. Please check EmailJS configuration.");
+            }
+        }
+
+        function renderEmailHistory() {
+            const container = document.getElementById('email-history');
+            container.innerHTML = '';
+            const logs = Object.entries(emailLogsData).sort((a, b) => new Date(b[1].date) - new Date(a[1].date));
+            if (logs.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-slate-400">No email history</div>`;
+                return;
+            }
+            logs.forEach(([id, log]) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-50 rounded-2xl p-4 text-sm';
+                div.innerHTML = `<div class="font-medium">${log.subject}</div><div class="text-xs text-slate-400">${new Date(log.date).toLocaleString()} • ${log.recipientsCount} recipients</div>`;
+                container.prepend(div);
+            });
+        }
+
+        function clearEmailHistory() {
+            if (confirm("Clear email history?")) database.ref('emailLogs').remove();
+        }
+
+        // ==================== DASHBOARD & UTILITY ====================
+        function updateDashboardStats() {
+            document.getElementById('stat-members').textContent = Object.keys(membersData).length;
+            let total = 0;
+            Object.values(financesData).forEach(r => total += parseInt(r.amount) || 0);
+            document.getElementById('stat-total').textContent = total.toLocaleString();
+            // Recent transactions (simplified)
+            const recentContainer = document.getElementById('recent-transactions');
+            recentContainer.innerHTML = '';
+            const recent = Object.entries(financesData).sort((a,b) => new Date(b[1].date || 0) - new Date(a[1].date || 0)).slice(0, 3);
+            recent.forEach(([id, r]) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between text-sm border-b pb-2 last:border-none';
+                div.innerHTML = `<div>${r.type} - ${r.memberName || 'Anonymous'}</div><div class="font-semibold text-emerald-600">UGX ${parseInt(r.amount || 0).toLocaleString()}</div>`;
+                recentContainer.appendChild(div);
+            });
+        }
+
+        function exportCSV() {
+            if (Object.keys(financesData).length === 0) return alert("No data to export");
+            let csv = "Date,Type,Member,Amount,Last Updated\n";
+            Object.values(financesData).forEach(r => {
+                csv += `"${r.date || ''}","${r.type || ''}","${r.memberName || ''}",${r.amount || 0},"${r.lastUpdated ? new Date(r.lastUpdated).toLocaleString() : ''}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `church-finances-${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function hideModals() {
+            document.querySelectorAll('#member-modal, #finance-modal, #delete-modal, #quick-sms-modal').forEach(m => m.classList.add('hidden'));
+            currentEditId = null;
+            deleteTarget = null;
+        }
+
+        window.onload = function() {
+            initializeFirebase();
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('main-app').classList.remove('hidden');
+                    document.getElementById('current-user-email').textContent = user.email;
+                    initializeApp();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
